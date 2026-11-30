@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/URDFLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/geometries/BoxGeometry.hpp"
 #include "threepp/geometries/CylinderGeometry.hpp"
@@ -101,7 +102,7 @@ namespace {
 
     std::filesystem::path findPackageRoot(const std::filesystem::path& start) {
         for (auto path = start; path != path.parent_path(); path = path.parent_path()) {
-            if (exists(path / "package.xml")) {
+            if (threepp::utils::fileExists(path / "package.xml")) {
                 return path;
             }
 
@@ -116,13 +117,13 @@ namespace {
 
         const auto relative = std::filesystem::path(fileName.substr(10));
 
-        if (auto p = basePath / relative; exists(p)) return p;
+        if (auto p = basePath / relative; threepp::utils::fileExists(p)) return p;
 
         const auto pkgRoot = findPackageRoot(basePath);
         if (pkgRoot.empty()) return {};
 
-        if (auto p = pkgRoot / relative; exists(p)) return p;
-        if (auto p = pkgRoot.parent_path() / relative; exists(p)) return p;
+        if (auto p = pkgRoot / relative; threepp::utils::fileExists(p)) return p;
+        if (auto p = pkgRoot.parent_path() / relative; threepp::utils::fileExists(p)) return p;
 
         return {};
     }

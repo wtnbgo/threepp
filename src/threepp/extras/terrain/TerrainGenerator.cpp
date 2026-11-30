@@ -4,6 +4,7 @@
 // a PRIVATE threepp dependency) — consumers just see the declared free functions.
 
 #include "threepp/extras/terrain/TerrainGenerator.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -110,7 +111,7 @@ namespace threepp::terrain {
         const std::filesystem::path path(filePath);
         if (path.has_parent_path()) {
             std::error_code ec;
-            std::filesystem::create_directories(path.parent_path(), ec);
+            threepp::utils::createDirectories(path.parent_path(), ec);
         }
         std::ofstream f(path);
         if (!f) return false;

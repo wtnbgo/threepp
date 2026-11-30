@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/ColladaLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/animation/AnimationClip.hpp"
 #include "threepp/animation/tracks/QuaternionKeyframeTrack.hpp"
@@ -694,8 +695,8 @@ struct ColladaLoader::Impl {
     bool ignoreUpDirection = false;
 
     std::shared_ptr<Group> load(const std::filesystem::path& path) {
-        if (!std::filesystem::exists(path)) {
-            std::cerr << "[ColladaLoader] No such file: '" << std::filesystem::absolute(path).string() << "'!" << std::endl;
+        if (!threepp::utils::fileExists(path)) {
+            std::cerr << "[ColladaLoader] No such file: '" << threepp::utils::absolutePath(path).string() << "'!" << std::endl;
             return nullptr;
         }
 

@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/STLLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -10,8 +11,8 @@ using namespace threepp;
 
 std::shared_ptr<BufferGeometry> STLLoader::load(const std::filesystem::path& path) const {
 
-    if (!exists(path)) {
-        std::cerr << "[STLLoader] No such file: '" << absolute(path).string() << "'!" << std::endl;
+    if (!threepp::utils::fileExists(path)) {
+        std::cerr << "[STLLoader] No such file: '" << threepp::utils::absolutePath(path).string() << "'!" << std::endl;
         return nullptr;
     }
 

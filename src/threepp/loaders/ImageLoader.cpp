@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/ImageLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #ifndef STB_IMAGE_IMPLEMENTATION
 #if defined(__GNUC__) || defined(__clang__)
@@ -66,7 +67,7 @@ namespace {
 
 std::optional<Image> ImageLoader::load(const std::filesystem::path& imagePath, int channels, bool flipY) {
 
-    if (!std::filesystem::exists(imagePath)) {
+    if (!threepp::utils::fileExists(imagePath)) {
         return std::nullopt;
     }
 

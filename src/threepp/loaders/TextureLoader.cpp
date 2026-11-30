@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/TextureLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/loaders/DDSLoader.hpp"
 #include "threepp/loaders/ImageLoader.hpp"
@@ -54,8 +55,8 @@ struct TextureLoader::Impl {
             return cachedTexture;
         }
 
-        if (!std::filesystem::exists(path)) {
-            std::cerr << "[TextureLoader] No such file: '" << absolute(path).string() << "'!" << std::endl;
+        if (!threepp::utils::fileExists(path)) {
+            std::cerr << "[TextureLoader] No such file: '" << threepp::utils::absolutePath(path).string() << "'!" << std::endl;
             return nullptr;
         }
 

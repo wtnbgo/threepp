@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/FontLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/utils/StringUtils.hpp"
 
@@ -122,8 +123,8 @@ namespace {
 
 std::optional<Font> FontLoader::load(const std::filesystem::path& path) {
 
-    if (!std::filesystem::exists(path)) {
-        std::cerr << "[FontLoader] No such file: '" << absolute(path).string() << "'!" << std::endl;
+    if (!threepp::utils::fileExists(path)) {
+        std::cerr << "[FontLoader] No such file: '" << threepp::utils::absolutePath(path).string() << "'!" << std::endl;
         return std::nullopt;
     }
 

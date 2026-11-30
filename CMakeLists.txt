@@ -25,12 +25,25 @@ cmake_dependent_option(THREEPP_WGPU_GLSL_COMPAT
 
 cmake_dependent_option(THREEPP_WITH_INFERENCE "Build with Inference support" OFF "THREEPP_WITH_WGPU OR THREEPP_WITH_VULKAN" OFF)
 
+# OpenGL (GLES) を使う部分 (GLRenderer / renderers/gl / canvas / glad) を含めるか。
+# OFF にするとシーングラフ・ジオメトリ・マテリアル定義・アニメーション・ローダ等の中核だけを
+# ビルドする (GL 以外の描画部を自前で持つ利用者向け。家庭用ゲーム機など GL の無い環境)。
+option(THREEPP_WITH_GL "Build the OpenGL renderer, canvas and GL loader" ON)
+if (NOT THREEPP_WITH_GL)
+    # GL 抜きではウィンドウ (canvas) も GL 前提なので持たない
+    set(THREEPP_WITH_GLFW OFF CACHE BOOL "" FORCE)
+    set(THREEPP_WITH_SDL3 OFF CACHE BOOL "" FORCE)
+    set(THREEPP_WITH_GENERIC OFF CACHE BOOL "" FORCE)
+    set(THREEPP_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(THREEPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+endif ()
+
 # Window backend options - choose one: GLFW, SDL3 or Generic
 option(THREEPP_WITH_SDL3 "Build with SDL3 frontend" OFF)
 option(THREEPP_WITH_GENERIC "Build with Generic frontend (user-provided interface)" OFF)
 
 # Force THREEPP_WITH_GLFW ON when targeting Emscripten (if SDL3/Generic not selected)
-cmake_dependent_option(THREEPP_WITH_GLFW "Build with GLFW frontend" ON "NOT DEFINED EMSCRIPTEN;NOT THREEPP_WITH_SDL3;NOT THREEPP_WITH_GENERIC" OFF)
+cmake_dependent_option(THREEPP_WITH_GLFW "Build with GLFW frontend" ON "THREEPP_WITH_GL;NOT DEFINED EMSCRIPTEN;NOT THREEPP_WITH_SDL3;NOT THREEPP_WITH_GENERIC" OFF)
 # Force THREEPP_USE_EXTERNAL_GLFW OFF if NOT THREEPP_WITH_GLFW
 cmake_dependent_option(THREEPP_USE_EXTERNAL_GLFW "Use externally supplied GLFW" OFF "THREEPP_WITH_GLFW;NOT THREEPP_WITH_SDL3;NOT THREEPP_WITH_GENERIC" OFF)
 

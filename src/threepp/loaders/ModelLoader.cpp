@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/ModelLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/loaders/ColladaLoader.hpp"
 #include "threepp/loaders/GLTFLoader.hpp"
@@ -22,8 +23,8 @@ using namespace threepp;
 std::shared_ptr<Group> ModelLoader::load(const std::filesystem::path& path) {
     const auto ext = utils::toLower(path.extension().string());
 
-    if (!exists(path)) {
-        std::cerr << "[ModelLoader] File does not exist: " << std::filesystem::absolute(path).string() << std::endl;
+    if (!threepp::utils::fileExists(path)) {
+        std::cerr << "[ModelLoader] File does not exist: " << threepp::utils::absolutePath(path).string() << std::endl;
         return nullptr;
     }
 

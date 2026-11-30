@@ -3,6 +3,7 @@
 #define THREEPP_XACROPROCESSOR_HPP
 
 #include "pugixml.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 #include "threepp/math/MathUtils.hpp"
 #include "threepp/utils/StringUtils.hpp"
 
@@ -442,7 +443,7 @@ namespace threepp::xacro {
 
         void includeFile(const std::string& filename, pugi::xml_node& dst,
                          pugi::xml_document& outDoc, Props& props, Macros& macros) {
-            if (filename.empty() || !std::filesystem::exists(filename)) {
+            if (filename.empty() || !threepp::utils::fileExists(filename)) {
                 std::cerr << "[xacro] Cannot include: " << filename << "\n";
                 return;
             }
@@ -473,7 +474,7 @@ namespace threepp::xacro {
                     // Walk up from basePath_ to find the package root (contains package.xml)
                     auto pkgRoot = basePath_;
                     for (int i = 0; i < 10; ++i) {
-                        if (exists(pkgRoot / "package.xml")) {
+                        if (threepp::utils::fileExists(pkgRoot / "package.xml")) {
                             return (pkgRoot / rest).string();
                         }
                         pkgRoot = pkgRoot.parent_path();

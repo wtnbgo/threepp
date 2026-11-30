@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/OBJLoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/core/BufferGeometry.hpp"
 #include "threepp/loaders/MTLLoader.hpp"
@@ -301,8 +302,8 @@ struct OBJLoader::Impl {
             cache_.erase(cacheKey);
         }
 
-        if (!std::filesystem::exists(path)) {
-            std::cerr << "[OBJLoader] No such file: '" << absolute(path).string() << "'!" << std::endl;
+        if (!threepp::utils::fileExists(path)) {
+            std::cerr << "[OBJLoader] No such file: '" << threepp::utils::absolutePath(path).string() << "'!" << std::endl;
             return nullptr;
         }
 
@@ -310,8 +311,8 @@ struct OBJLoader::Impl {
 
         if (tryLoadMtl) {
             std::filesystem::path mtlFile{path.parent_path() / (path.stem().string() + ".mtl")};
-            if (std::filesystem::exists(mtlFile)) {
-                materials = MTLLoader().load(absolute(mtlFile));
+            if (threepp::utils::fileExists(mtlFile)) {
+                materials = MTLLoader().load(threepp::utils::absolutePath(mtlFile));
                 materials->preload();
             }
         }

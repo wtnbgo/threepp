@@ -38,8 +38,10 @@
 #include "threepp/cameras/OrthographicCamera.hpp"
 #include "threepp/cameras/PerspectiveCamera.hpp"
 
+#ifndef THREEPP_NO_GL
 #include "threepp/renderers/GLRenderer.hpp"
 #include "threepp/renderers/RendererFactory.hpp"
+#endif
 
 #include "threepp/loaders/loaders.hpp"
 

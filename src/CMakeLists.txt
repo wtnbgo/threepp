@@ -287,6 +287,7 @@ set(privateHeaders
         "threepp/renderers/gl/UniformUtils.hpp"
 
         "threepp/utils/RegexUtil.hpp"
+        "threepp/utils/FileSystemCompat.hpp"
 )
 
 set(sources
@@ -716,7 +717,7 @@ if (THREEPP_WITH_GENERIC)
     message("Using Generic interface for windowing")
 endif ()
 
-if (NOT DEFINED EMSCRIPTEN)
+if (THREEPP_WITH_GL AND NOT DEFINED EMSCRIPTEN)
     list(APPEND privateHeaders
             "threepp/utils/LoadGlad.hpp"
     )
@@ -732,6 +733,16 @@ list(APPEND sources
         "${generatedSourcesDir}/threepp/EmbeddedFonts.cpp"
         "${generatedSourcesDir}/threepp/renderers/shaders/ShaderChunk.cpp"
 )
+
+if (NOT THREEPP_WITH_GL)
+    # GL を使う部分を外す (GLRenderer / renderers/gl / GL 前提の render target・PMREM、
+    # 描画結果を読む LidarSensor / CubeCamera / Reflector、GL 版を作る RendererFactory)
+    set(_threepp_gl_regex "renderers/gl/|renderers/GL[A-Za-z]*[.]|renderers/RendererFactory[.]|helpers/LidarSensor[.]|cameras/CubeCamera[.]|objects/Reflector[.]|utils/LoadGlad[.]|external/glad/")
+    list(FILTER sources EXCLUDE REGEX "${_threepp_gl_regex}")
+    list(FILTER privateHeaders EXCLUDE REGEX "${_threepp_gl_regex}")
+    list(FILTER publicHeadersFull EXCLUDE REGEX "${_threepp_gl_regex}")
+    unset(_threepp_gl_regex)
+endif ()
 
 add_library(threepp ${sources} ${privateHeaders} ${publicHeadersFull})
 add_library(threepp::threepp ALIAS threepp)
@@ -777,7 +788,29 @@ if (THREEPP_WITH_FBX)
     target_compile_definitions(threepp PRIVATE THREEPP_WITH_FBX)
 endif ()
 
-if (NOT DEFINED EMSCRIPTEN)
+# std::filesystem の操作関数 (exists 等) が使えるか。一部の家庭用ゲーム機の標準ライブラリは
+# path だけを持つので、無ければ threepp/utils/FileSystemCompat.hpp の代用に切り替える。
+include(CheckCXXSourceCompiles)
+set(_threepp_saved_try_type "${CMAKE_TRY_COMPILE_TARGET_TYPE}")
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+check_cxx_source_compiles("
+#include <filesystem>
+#include <system_error>
+bool f(const std::filesystem::path& p) {
+    std::error_code ec;
+    std::filesystem::create_directories(p, ec);
+    return std::filesystem::exists(std::filesystem::absolute(p));
+}
+int main() { return 0; }" THREEPP_HAS_FILESYSTEM_OPS)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE "${_threepp_saved_try_type}")
+unset(_threepp_saved_try_type)
+if (NOT THREEPP_HAS_FILESYSTEM_OPS)
+    target_compile_definitions(threepp PRIVATE THREEPP_NO_FS_OPS)
+endif ()
+
+if (NOT THREEPP_WITH_GL)
+    target_compile_definitions(threepp PUBLIC THREEPP_NO_GL)
+elseif (NOT DEFINED EMSCRIPTEN)
 
     target_include_directories(threepp
             PRIVATE

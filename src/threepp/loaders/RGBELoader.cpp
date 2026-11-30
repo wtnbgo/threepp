@@ -1,5 +1,6 @@
 
 #include "threepp/loaders/RGBELoader.hpp"
+#include "threepp/utils/FileSystemCompat.hpp"
 
 #include "threepp/textures/Texture.hpp"
 
@@ -12,8 +13,8 @@ using namespace threepp;
 
 std::shared_ptr<Texture> RGBELoader::load(const std::filesystem::path& path, bool flipY) {
 
-    if (!std::filesystem::exists(path)) {
-        std::cerr << "[RGBELoader] No such file: '" << absolute(path).string() << "'!" << std::endl;
+    if (!threepp::utils::fileExists(path)) {
+        std::cerr << "[RGBELoader] No such file: '" << threepp::utils::absolutePath(path).string() << "'!" << std::endl;
         return nullptr;
     }
 
