@@ -4,8 +4,12 @@
 
 #include "threepp/textures/Texture.hpp"
 
-// stb_image.h is already compiled via ImageLoader.cpp — just declare the API.
-#include "stb_image.h"
+// stb_image is compiled privately (STB_IMAGE_STATIC) in ImageLoader.cpp; use its wrappers.
+namespace threepp::detail {
+    float* stbiLoadF(const char* path, int* width, int* height, int* channels, int desiredChannels);
+    void stbiImageFree(void* pixels);
+    const char* stbiFailureReason();
+}// namespace threepp::detail
 
 #include <iostream>
 
@@ -26,10 +30,10 @@ std::shared_ptr<Texture> RGBELoader::load(const std::filesystem::path& path, boo
     // is process-global and leaked into every later stbi decode (glTF embedded
     // textures came back upside-down once any HDR had loaded with flipY=true —
     // previously masked because ImageLoader re-set the global on every call).
-    float* pixels = stbi_loadf(path.string().c_str(), &width, &height, &channels, 3);
+    float* pixels = detail::stbiLoadF(path.string().c_str(), &width, &height, &channels, 3);
 
     if (!pixels) {
-        std::cerr << "[RGBELoader] Failed to load '" << path.string() << "': " << stbi_failure_reason() << std::endl;
+        std::cerr << "[RGBELoader] Failed to load '" << path.string() << "': " << detail::stbiFailureReason() << std::endl;
         return nullptr;
     }
 
@@ -46,7 +50,7 @@ std::shared_ptr<Texture> RGBELoader::load(const std::filesystem::path& path, boo
             data[dst + 3] = 1.0f;
         }
     }
-    stbi_image_free(pixels);
+    detail::stbiImageFree(pixels);
 
     Image image{std::move(data), static_cast<unsigned int>(width), static_cast<unsigned int>(height), 0};
 

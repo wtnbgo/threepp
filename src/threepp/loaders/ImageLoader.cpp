@@ -10,12 +10,32 @@
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
 #define STB_IMAGE_IMPLEMENTATION
+// Keep stb_image private to this translation unit: when threepp is linked statically into a host
+// that also embeds stb_image (e.g. another statically linked library), external stbi_* symbols collide.
+// Other threepp sources reach it through the threepp::detail wrappers below.
+#define STB_IMAGE_STATIC
 #endif
 #include "stb_image.h"
 
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
+
+namespace threepp::detail {
+
+    float* stbiLoadF(const char* path, int* width, int* height, int* channels, int desiredChannels) {
+        return stbi_loadf(path, width, height, channels, desiredChannels);
+    }
+
+    void stbiImageFree(void* pixels) {
+        stbi_image_free(pixels);
+    }
+
+    const char* stbiFailureReason() {
+        return stbi_failure_reason();
+    }
+
+}// namespace threepp::detail
 
 #include <cstring>
 
